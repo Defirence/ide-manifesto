@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>The IDE-Centric Development Manifesto</title>
+
+    <!-- Dyslexia-Friendly Fonts & Clear Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/opendyslexic.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fira Sans + Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Root theme / font / size variables (controlled by JS via data attributes on <html>) */
+        :root {
+            /* default values (will be overridden by data-theme, data-font, data-size) */
+            --bg: #000000;
+            --text: #E0E0E0;
+            --muted: #A0A0A0;
+            --accent: #64B5F6;
+            --hr: #333333;
+
+            --body-font: 'OpenDyslexic', 'Fira Sans', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            --heading-font: 'Fira Sans', 'Roboto', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            --code-font: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+
+            --font-size: 1.1rem; /* base size */
+            --line-height: 1.8;
+            --letter-spacing: 0.05em;
+            --max-width-ch: 75ch;
+        }
+
+        /* Theme profiles */
+        :root[data-theme="normal"] {
+            --bg: #000000;
+            --text: #E0E0E0;
+            --muted: #A0A0A0;
+            --accent: #64B5F6;
+            --hr: #333333;
+        }
+        :root[data-theme="dark"] {
+            --bg: #050505;
+            --text: #FFFFFF;
+            --muted: #C0C0C0;
+            --accent: #90CAF9;
+            --hr: #222222;
+        }
+        :root[data-theme="light"] {
+            --bg: #FFFFFF;
+            --text: #111827;
+            --muted: #555555;
+            --accent: #1976D2;
+            --hr: #E6E6E6;
+        }
+
+        /* Font profiles */
+        :root[data-font="fira-sans"] {
+            --body-font: 'Fira Sans', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            --heading-font: 'Fira Sans', 'Roboto', sans-serif;
+            --code-font: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+        }
+        :root[data-font="fira-code-opendyslexic"] {
+            /* Body uses OpenDyslexic first for dyslexia-friendly reading,
+               headings get Fira Sans, code uses Fira Code */
+            --body-font: 'OpenDyslexic', 'Fira Sans', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            --heading-font: 'Fira Sans', 'Roboto', sans-serif;
+            --code-font: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+        }
+
+        /* Size profiles */
+        :root[data-size="small"] {
+            --font-size: 0.98rem;
+        }
+        :root[data-size="medium"] {
+            --font-size: 1.1rem;
+        }
+        :root[data-size="large"] {
+            --font-size: 1.25rem;
+        }
+
+        /* Base Accessibility Styles */
+        html, body {
+            height: 100%;
+        }
+        body {
+            background-color: var(--bg);
+            font-family: var(--body-font);
+            color: var(--text);
+            line-height: var(--line-height);
+            letter-spacing: var(--letter-spacing);
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            font-size: var(--font-size);
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        .container {
+            max-width: var(--max-width-ch);
+            width: 100%;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            color: var(--text);
+            font-weight: 700;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            font-family: var(--heading-font);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            border-bottom: 2px solid var(--hr);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: var(--accent);
+        }
+
+        p, li {
+            font-size: 1rem; /* body font is controlled globally; these are a touch more granular */
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        ul {
+            padding-left: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        li {
+            margin-bottom: 1rem;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid var(--hr);
+            margin: 3rem 0;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent);
+            background-color: rgba(255,255,255,0.02);
+            margin: 2rem 0;
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        blockquote p {
+            margin-bottom: 0;
+            font-style: italic;
+        }
+
+        .subtitle {
+            font-size: 1.05rem;
+            color: var(--muted);
+            margin-top: -0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        strong {
+            color: var(--text);
+        }
+
+        /* Code font for any code elements */
+        code, pre, .code {
+            font-family: var(--code-font);
+            background: rgba(255,255,255,0.02);
+            padding: 0.12rem 0.3rem;
+            border-radius: 3px;
+            font-size: 0.95em;
+        }
+
+        /* Controls (theme / font / size) */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            margin-top: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        fieldset.control-group {
+            border: 1px solid rgba(255,255,255,0.04);
+            background: rgba(255,255,255,0.01);
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            min-width: 11rem;
+        }
+
+        fieldset.control-group legend {
+            font-size: 0.9rem;
+            color: var(--muted);
+            padding: 0 0.2rem;
+        }
+
+        .options {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-top: 0.4rem;
+        }
+
+        .option-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        input[type="radio"] {
+            width: 1.05rem;
+            height: 1.05rem;
+            vertical-align: middle;
+        }
+
+        label.option-label {
+            font-size: 0.95rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* small responsive tweak: stack controls on narrow screens */
+        @media (max-width: 720px) {
+            .controls {
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+            fieldset.control-group {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <h1>The IDE-Centric Development Manifesto</h1>
+        <div class="subtitle">Simplicity. Focus. Flow.</div>
+
+        <!-- Controls: Theme / Font / Size -->
+        <div class="controls" aria-hidden="false">
+            <fieldset class="control-group" id="theme-controls">
+                <legend>Theme</legend>
+                <div class="options" role="radiogroup" aria-label="Theme selection">
+                    <div class="option-item">
+                        <input type="radio" id="theme-normal" name="theme" value="normal" />
+                        <label class="option-label" for="theme-normal">Normal</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" id="theme-dark" name="theme" value="dark" />
+                        <label class="option-label" for="theme-dark">Dark</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" id="theme-light" name="theme" value="light" />
+                        <label class="option-label" for="theme-light">Light</label>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="control-group" id="font-controls">
+                <legend>Fonts</legend>
+                <div class="options" role="radiogroup" aria-label="Font selection">
+                    <div class="option-item">
+                        <input type="radio" id="font-fira" name="font" value="fira-sans" />
+                        <label class="option-label" for="font-fira">Fira (sans)</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" id="font-fira-dys" name="font" value="fira-code-opendyslexic" />
+                        <label class="option-label" for="font-fira-dys">Fira + OpenDyslexic</label>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="control-group" id="size-controls">
+                <legend>Text Size</legend>
+                <div class="options" role="radiogroup" aria-label="Font size">
+                    <div class="option-item">
+                        <input type="radio" id="size-small" name="size" value="small" />
+                        <label class="option-label" for="size-small">Small</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" id="size-medium" name="size" value="medium" />
+                        <label class="option-label" for="size-medium">Medium</label>
+                    </div>
+                    <div class="option-item">
+                        <input type="radio" id="size-large" name="size" value="large" />
+                        <label class="option-label" for="size-large">Large</label>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <h2>Introduction</h2>
+            <p>Modern software engineering has fractured. We have traded the pure joy of building for the exhausting maintenance of fragmented toolchains, scattering our focus across dozens of terminal windows and dashboards. Concurrently, the rise of Artificial Intelligence has fundamentally mutated how both new and veteran engineers work.</p>
+            <p>We stand at a crossroads. We can either let tool sprawl and blind AI reliance degrade our craft, or we can evolve.</p>
+            <p>We advocate for <strong>IDE-Centric Development</strong> paired with <strong>THIL (Thinking-Human-In-Loop) Engineering</strong>—treating a unified Integrated Development Environment as our physical command center, and AI as our tireless assistant, never our replacement.</p>
+        </section>
+
+        <hr>
+
+        <section>
+            <h2>Our Core Pillars</h2>
+
+            <h3>1. Protect the Flow State</h3>
+            <p>Every context switch is a tax on creativity. By consolidating linting, debugging, database management, version control, and container orchestration into a single, unified IDE, we eliminate the friction of shifting environments. We stay in the zone, where the best code is written.</p>
+
+            <h3>2. Radical Tool Simplification</h3>
+            <p>If a task can be natively handled, extension-driven, or deeply integrated within our primary workspace, it belongs there. One window, infinite capability. We share workspace configurations directly through the IDE so that onboarding is trivial and environment parity is guaranteed.</p>
+
+            <h3>3. Emulating the "Intuitive-Analytical" Architecture</h3>
+            <p>There is immense power in exploring a codebase through intuition. We embrace <strong>Intuitive-Analytical Engineering</strong> for both personal passion projects and production environments. This means prioritizing <em>what is important first</em>, thinking deeply about the core architecture, and working methodically upward—from small, tactical fixes to sweeping, confident refactors.</p>
+
+            <h3>4. AI as the Ultimate Grunt-Work Engine</h3>
+            <p>AI is a revolutionary tool, but it is not a magic wand. We reject the culture of blindly copying and pasting generated code. Instead, we position AI as a 10x code reviewer, a tireless assistant, and a lightning-fast generator of boilerplate and repetition. We let AI handle the heavy lifting of mundane grunt work, freeing our human capital for critical reasoning.</p>
+
+            <h3>5. The THIL Framework: Human Brain First</h3>
+            <p>The symbiosis of reading, learning, continuous debugging, and repetition alongside AI has mutated the developer workflow forever. To prevent cognitive decay, we enforce the <strong>Thinking-Human-In-Loop (THIL)</strong> standard. AI will <em>never</em> replace the human requirement to think, reason, and architect. We use AI to accelerate our execution, but the human brain remains the active, ultimate gatekeeper of the system.</p>
+        </section>
+
+        <blockquote>
+            <p><strong>The Pledge:</strong> "I will build with intention. I will resist tool sprawl and master my IDE. I will not blind-copy AI code, nor will I outsource my critical thinking. I will use AI to eliminate the grunt work through the THIL framework, but my brain remains the ultimate architect. I choose the speed, clarity, and peace of mind that comes with clean, IDE-only engineering."</p>
+        </blockquote>
+
+        <hr>
+
+        <section>
+            <h2>Legal & Professional Disclaimer</h2>
+            <p><strong>Standard General Disclaimer:</strong> This manifesto is intended solely for motivational, educational, and workflow-optimization purposes. The views expressed herein represent a philosophical approach to software development efficiency and do not constitute formal technical architecture mandates or professional legal advice.</p>
+            <p><strong>AI Use & Code Ownership Policy:</strong> While advocating for the integration of artificial intelligence utilities within the IDE, this manifesto strictly promotes human-in-the-loop engineering. Users bear sole responsibility for verifying the security, intellectual property compliance, and functional validity of any AI-generated outputs. The creators of this manifesto accept no liability for automated code failures, licensing violations, or architectural defects arising from AI tool utilization.</p>
+            <p><strong>No-Warranty & Liability Limitation:</strong> The IDE-centric engineering approach is provided on an "as-is" basis. Adopting these principles is done at the sole discretion of the individual or organization. While highly effective in tested environments, the creators and contributors of this manifesto make no warranties, express or implied, regarding universal compatibility, security, or specific performance metrics.</p>
+        </section>
+    </main>
+
+</div>
+
+<script>
+(function () {
+    const root = document.documentElement;
+    const STORAGE_KEYS = {
+        theme: 'manifesto-theme',
+        font: 'manifesto-font',
+        size: 'manifesto-size'
+    };
+
+    // Default settings
+    const defaults = {
+        theme: 'normal',
+        font: 'fira-sans',
+        size: 'medium'
+    };
+
+    function applySetting(type, value) {
+        if (type === 'theme') {
+            root.setAttribute('data-theme', value);
+        } else if (type === 'font') {
+            root.setAttribute('data-font', value);
+        } else if (type === 'size') {
+            root.setAttribute('data-size', value);
+        }
+        // store
+        try { localStorage.setItem(STORAGE_KEYS[type], value); } catch (e) { /* ignore */ }
+    }
+
+    function loadSetting(type) {
+        try {
+            return localStorage.getItem(STORAGE_KEYS[type]) || defaults[type];
+        } catch (e) {
+            return defaults[type];
+        }
+    }
+
+    function initRadios() {
+        // themes
+        const themeValue = loadSetting('theme');
+        applySetting('theme', themeValue);
+        const themeRadio = document.querySelector(`input[name="theme"][value="${themeValue}"]`);
+        if (themeRadio) themeRadio.checked = true;
+
+        const fontValue = loadSetting('font');
+        applySetting('font', fontValue);
+        const fontRadio = document.querySelector(`input[name="font"][value="${fontValue}"]`);
+        if (fontRadio) fontRadio.checked = true;
+
+        const sizeValue = loadSetting('size');
+        applySetting('size', sizeValue);
+        const sizeRadio = document.querySelector(`input[name="size"][value="${sizeValue}"]`);
+        if (sizeRadio) sizeRadio.checked = true;
+
+        // Attach listeners
+        document.querySelectorAll('input[name="theme"]').forEach(r => {
+            r.addEventListener('change', (e) => applySetting('theme', e.target.value));
+        });
+        document.querySelectorAll('input[name="font"]').forEach(r => {
+            r.addEventListener('change', (e) => applySetting('font', e.target.value));
+        });
+        document.querySelectorAll('input[name="size"]').forEach(r => {
+            r.addEventListener('change', (e) => applySetting('size', e.target.value));
+        });
+    }
+
+    // safety: wait for DOM
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRadios);
+    } else {
+        initRadios();
+    }
+})();
+</script>
+</body>
+</html>
